@@ -41,6 +41,9 @@
     <!-- Panggil Vite Asset (Tailwind CSS v4 & Alpine.js JS) -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <!-- Alpine.js (untuk menu mobile hamburger & filter interaktif) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
     <style>
         /* Paksa font swap untuk FontAwesome & Material Symbols agar teks tidak tertahan */
         @font-face {
