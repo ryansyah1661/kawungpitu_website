@@ -34,6 +34,13 @@
             color: #64748b !important;
         }
 
+        /* 3b. Sembunyikan nama file & ukuran file otomatis dari Trix (misal: artikel1.jpg 3.4 MB) */
+        .prose .attachment__name,
+        .prose .attachment__size,
+        .prose figcaption.attachment__caption:not(.attachment__caption--edited) {
+            display: none !important;
+        }
+
         /* 4. Menebalkan dan mewarnai angka referensi [1] di dalam paragraf teks atas */
         .prose a[href^="#ref"] {
             font-weight: 800 !important;
@@ -185,6 +192,14 @@
                     <h1 class="font-tegas text-2xl sm:text-3xl md:text-4xl font-black text-dark uppercase tracking-normal leading-tight mb-10">
                         {{ $artikel->title }}
                     </h1>
+
+                {{-- Gambar Utama: hanya tampil bila isi artikel belum memuat gambar, supaya foto pembuka tidak dobel --}}
+                @if ($artikel->featured_image && ! str_contains($artikel->body, '<img'))
+                    <div class="rounded-3xl overflow-hidden mb-12 shadow-2xl shadow-primary/5">
+                        <img src="{{ asset('storage/' . $artikel->featured_image) }}" alt="{{ $artikel->title }}"
+                            class="w-full h-auto">
+                    </div>
+                @endif
 
                 {{-- Isi Konten Artikel --}}
                 <div class="prose prose-lg max-w-none text-justify prose-figcaption:text-center prose-figcaption:italic prose-a:no-underline hover:prose-a:text-primary mb-16">

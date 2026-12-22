@@ -37,6 +37,62 @@
                     if (! $event.attachment.file) return
 
                     let attachment = $event.attachment
+                    const editor = $el
+
+                    {{-- Kunci tombol Simpan selama gambar diunggah, supaya gambar tidak hilang saat disimpan --}}
+                    const setUploading = (isUploading) =>
+                        editor.dispatchEvent(
+                            new CustomEvent(isUploading ? 'file-upload-started' : 'file-upload-finished', { bubbles: true }),
+                        )
+
+                    const finish = () => {
+                        editor.pendingUploads = Math.max(0, editor.pendingUploads - 1)
+
+                        if (editor.pendingUploads === 0) setUploading(false)
+                    }
+
+                    {{-- Jangan gagal diam-diam: buang gambar yang gagal dan beri tahu penggunanya --}}
+                    const fail = () => {
+                        attachment.remove()
+                        finish()
+
+                        new FilamentNotification()
+                            .title('Gambar gagal diunggah')
+                            .body('Gambar belum masuk ke isi artikel. Coba unggah lagi, atau perkecil ukuran filenya.')
+                            .danger()
+                            .persistent()
+                            .send()
+                    }
+
+                    {{-- Tombol yang terkunci dibuka lagi oleh wire:loading, jadi pengiriman formulirnya juga ditahan --}}
+                    if (! editor.hasSubmitGuard) {
+                        editor.hasSubmitGuard = true
+
+                        const guard = (event) => {
+                            if (! editor.isConnected || ! editor.pendingUploads) return
+                            if (event.target.closest('form') !== editor.closest('form')) return
+                            if (
+                                event.type === 'click' &&
+                                event.target.closest('button')?.getAttribute('wire:click') !== 'createAnother'
+                            )
+                                return
+
+                            event.preventDefault()
+                            event.stopImmediatePropagation()
+
+                            new FilamentNotification()
+                                .title('Tunggu sebentar, gambar masih diunggah')
+                                .body('Simpan lagi setelah bar di bawah gambar hilang.')
+                                .warning()
+                                .send()
+                        }
+
+                        document.addEventListener('submit', guard, true)
+                        document.addEventListener('click', guard, true)
+                    }
+
+                    editor.pendingUploads = (editor.pendingUploads ?? 0) + 1
+                    setUploading(true)
 
                     $wire.upload(
                         `componentFileAttachments.{{ $statePath }}`,
@@ -45,11 +101,20 @@
                             $wire
                                 .getFormComponentFileAttachmentUrl('{{ $statePath }}')
                                 .then((url) => {
+                                    if (! url) return fail()
+
                                     attachment.setAttributes({
                                         url: url,
                                         href: url,
                                     })
+                                    finish()
                                 })
+                                .catch(fail)
+                        },
+                        fail,
+                        (event) => {
+                            setUploading(true)
+                            attachment.setUploadProgress(event.detail.progress)
                         },
                     )
                 "

@@ -93,6 +93,13 @@
             font-weight: 700 !important;
             color: #374151 !important;
         }
+
+        /* Sembunyikan nama file & ukuran file otomatis dari Trix (misal: foto.jpg 3.4 MB) */
+        .prose .attachment__name,
+        .prose .attachment__size,
+        .prose figcaption.attachment__caption:not(.attachment__caption--edited) {
+            display: none !important;
+        }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

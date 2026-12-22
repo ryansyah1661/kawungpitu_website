@@ -98,6 +98,13 @@ class AdminPanelProvider extends PanelProvider
                             padding-left: 0.5rem !important;
                         }
 
+                        /* Sembunyikan nama file & ukuran file otomatis di Trix Editor Admin */
+                        trix-editor .attachment__name,
+                        trix-editor .attachment__size,
+                        trix-editor .attachment__metadata-container .attachment__metadata {
+                            display: none !important;
+                        }
+
                         /* Floating Bubble Menu ketika teks diblok */
                         #floating-trix-bubble {
                             display: none;
